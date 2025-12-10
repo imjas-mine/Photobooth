@@ -1,11 +1,63 @@
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
-  overflow: hidden; /* Prevent scrollbars */
-  background-color: #121212; /* Dark background for premium feel */
-  font-family: 'Inter', sans-serif; /* Modern font */
+  overflow: hidden;
+  /* Prevent scrollbars */
+  background-color: #121212;
+  /* Dark background for premium feel */
+  font-family: 'Inter', sans-serif;
+  /* Modern font */
 }
 
 canvas {
-  display: block; /* Remove default inline spacing */
+  display: block;
+  /* Remove default inline spacing */
+}
+
+#controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 15px 25px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 10;
+  color: white;
+}
+
+#controls label {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+#filter-select {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#filter-select:hover {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+#filter-select option {
+  background-color: #222;
+  color: white;
 }
