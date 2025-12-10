@@ -14,74 +14,127 @@
 </head>
 
 <body>
-  <div id="controls">
-    <label for="filter-select">Filter:</label>
-    <select id="filter-select">
-      <option value="none">No Filter</option>
-      <option value="invert">Invert</option>
-      <option value="posterize">Posterize</option>
-      <option value="gray">Gray</option>
-      <option value="blur">Blur</option>
-    </select>
-
-    <div id="stamp-divider"></div>
-
-    <label>Stamps:</label>
-    <div id="stamp-selector">
-      <button class="stamp-btn" data-stamp="0">
-        <img src="assets/camera.png" alt="Camera">
-      </button>
-      <button class="stamp-btn" data-stamp="1">
-        <img src="assets/smiley.png" alt="Smiley">
-      </button>
-      <button class="stamp-btn" data-stamp="2">
-        <img src="assets/star.png" alt="Star">
-      </button>
-      <button class="stamp-btn" data-stamp="3">
-        <img src="assets/sunglasses.png" alt="Sunglasses">
-      </button>
-    </div>
-
-    <div id="stamp-divider"></div>
-
-    <label>Shapes:</label>
-    <div id="shape-selector">
-      <button class="shape-tool-btn" data-shape="rectangle" title="Rectangle">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-        </svg>
-      </button>
-      <button class="shape-tool-btn" data-shape="ellipse" title="Ellipse">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <ellipse cx="12" cy="12" rx="9" ry="9" />
-        </svg>
-      </button>
-    </div>
-
-    <div id="stamp-divider"></div>
-
-    <div id="shape-controls">
-      <label for="border-color">Border:</label>
-      <input type="color" id="border-color" value="#ffffff">
-
-      <label for="fill-color">Fill:</label>
-      <input type="color" id="fill-color" value="#ff0000">
-
-      <label>Thickness:</label>
-      <div id="thickness-selector">
-        <button class="thickness-btn" data-thickness="0" title="None">None</button>
-        <button class="thickness-btn active" data-thickness="2" title="Thin">Thin</button>
-        <button class="thickness-btn" data-thickness="4" title="Medium">Med</button>
-        <button class="thickness-btn" data-thickness="8" title="Thick">Thick</button>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>PhotoBooth</h1>
       </div>
-    </div>
 
-    <div id="stamp-divider"></div>
+      <div class="sidebar-content">
+        <!-- Filters Section -->
+        <div class="panel">
+          <div class="panel-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M21 4.755a2.25 2.25 0 01-2.25 2.25h-13.5A2.25 2.25 0 013 4.755V2.25h18v2.505zM19.5 8.25h-15a.75.75 0 00-.75.75v11.25c0 .414.336.75.75.75h15a.75.75 0 00.75-.75V9a.75.75 0 00-.75-.75z" />
+            </svg>
+            <h2>Filters</h2>
+          </div>
+          <div class="filter-grid" id="filter-group">
+            <button class="filter-btn active" data-filter="none">Normal</button>
+            <button class="filter-btn" data-filter="invert">Invert</button>
+            <button class="filter-btn" data-filter="posterize">Posterize</button>
+            <button class="filter-btn" data-filter="gray">B&W</button>
+            <button class="filter-btn" data-filter="blur">Blur</button>
+          </div>
+        </div>
 
-    <div id="action-controls">
-      <button id="reset-btn" title="Clear all stamps and shapes">Reset</button>
-      <span class="hint">Press SPACE to capture</span>
-    </div>
+        <!-- Stamps Section -->
+        <div class="panel">
+          <div class="panel-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm4.5 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75z" />
+            </svg>
+            <h2>Stamps</h2>
+          </div>
+          <div class="stamp-grid" id="stamp-selector">
+            <button class="stamp-btn" data-stamp="0">
+              <img src="assets/camera.png" alt="Camera">
+            </button>
+            <button class="stamp-btn" data-stamp="1">
+              <img src="assets/smiley.png" alt="Smiley">
+            </button>
+            <button class="stamp-btn" data-stamp="2">
+              <img src="assets/star.png" alt="Star">
+            </button>
+            <button class="stamp-btn" data-stamp="3">
+              <img src="assets/sunglasses.png" alt="Sunglasses">
+            </button>
+          </div>
+        </div>
+
+        <!-- Shapes Section -->
+        <div class="panel">
+          <div class="panel-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            </svg>
+            <h2>Shapes</h2>
+          </div>
+          <div class="shape-controls-wrapper">
+            <div class="shape-tools" id="shape-selector">
+              <button class="shape-tool-btn" data-shape="rectangle" title="Rectangle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                </svg>
+                <span>Rect</span>
+              </button>
+              <button class="shape-tool-btn" data-shape="ellipse" title="Ellipse">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+                <span>Circle</span>
+              </button>
+            </div>
+
+            <div class="property-group">
+              <label>Colors</label>
+              <div class="color-pickers">
+                <div class="color-field">
+                  <input type="color" id="border-color" value="#ffffff">
+                  <span>Border</span>
+                </div>
+                <div class="color-field">
+                  <input type="color" id="fill-color" value="#ff0000">
+                  <span>Fill</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="property-group">
+              <label>Thickness</label>
+              <div class="thickness-selector" id="thickness-selector">
+                <button class="thickness-btn" data-thickness="0" title="None">Ø</button>
+                <button class="thickness-btn active" data-thickness="2" title="Thin">S</button>
+                <button class="thickness-btn" data-thickness="4" title="Medium">M</button>
+                <button class="thickness-btn" data-thickness="8" title="Thick">L</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="action-controls">
+          <button id="reset-btn" title="Clear all stamps and shapes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Reset
+          </button>
+          <button id="capture-btn" title="Take Photo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Capture
+          </button>
+        </div>
+        <p class="hint">Press SPACE to capture</p>
+      </div>
+    </aside>
   </div>
   <script src="sketch.js"></script>
 </body>

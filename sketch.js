@@ -2,12 +2,13 @@ let video;
 let canvas;
 let pg;
 let compositionBuffer;
-let filterSelect;
 
+let currentFilter = 'none';
 let stamps = []; 
 let selectedStamp = null; 
 let placedStamps = []; 
 let videoX, videoY; 
+let sidebarWidth = 340;
 
 let selectedShapeTool = null; 
 let borderColor = '#ffffff';
@@ -35,7 +36,14 @@ function setup() {
   pg = createGraphics(640, 480);
   compositionBuffer = createGraphics(640, 480);
   
-  filterSelect = select('#filter-select');
+  let filterButtons = selectAll('.filter-btn');
+  for (let btn of filterButtons) {
+    btn.mousePressed(() => {
+      currentFilter = btn.attribute('data-filter');
+      for (let b of filterButtons) b.removeClass('active');
+      btn.addClass('active');
+    });
+  }
   
   let stampButtons = selectAll('.stamp-btn');
   for (let i = 0; i < stampButtons.length; i++) {
@@ -65,6 +73,9 @@ function setup() {
   
   let resetButton = select('#reset-btn');
   resetButton.mousePressed(resetAll);
+
+  let captureButton = select('#capture-btn');
+  captureButton.mousePressed(captureImage);
 }
 
 function selectStamp(index) {
@@ -121,12 +132,14 @@ function selectThickness(thickness) {
 }
 
 function draw() {
-  videoX = (width - 640) / 2;
+  let availableWidth = width - sidebarWidth;
+  videoX = sidebarWidth + (availableWidth - 640) / 2;
+  if (availableWidth < 640) videoX = sidebarWidth + 20; 
+  
   videoY = (height - 480) / 2;
   
   pg.image(video, 0, 0);
   
-  let currentFilter = filterSelect.value();
   if (currentFilter === 'invert') {
     pg.filter(INVERT);
   } else if (currentFilter === 'posterize') {
@@ -168,7 +181,7 @@ function draw() {
     }
   }
   
-  background(18, 18, 18);
+  background(15, 23, 42);
   
   image(compositionBuffer, videoX, videoY);
   
@@ -184,9 +197,9 @@ function draw() {
   }
   
   noFill();
-  stroke(255, 100);
+  stroke(255, 30);
   strokeWeight(2);
-  rect(videoX - 10, videoY - 10, 640 + 20, 480 + 20, 10); 
+  rect(videoX - 1, videoY - 1, 642, 482, 12);
 }
 
 function drawShapeToBuffer(buffer, shape) {
@@ -259,6 +272,8 @@ function isMouseOverVideo() {
 }
 
 function mousePressed() {
+  if (mouseX < sidebarWidth) return;
+
   if (!isMouseOverVideo()) return;
   
   if (selectedStamp !== null) {
@@ -340,7 +355,16 @@ function resetAll() {
     shapeToolButtons[i].removeClass('active');
   }
   
-  filterSelect.value('none');
+  // Reset filters
+  currentFilter = 'none';
+  let filterButtons = selectAll('.filter-btn');
+  for (let btn of filterButtons) {
+     if (btn.attribute('data-filter') === 'none') {
+       btn.addClass('active');
+     } else {
+       btn.removeClass('active');
+     }
+  }
 }
 
 function keyPressed() {
