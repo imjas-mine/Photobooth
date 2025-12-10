@@ -1,6 +1,7 @@
 let video;
 let canvas;
-let pg; 
+let pg;
+let compositionBuffer;
 let filterSelect;
 
 let stamps = []; 
@@ -14,6 +15,7 @@ let fillColor = '#ff0000';
 let borderThickness = 2;
 let drawnShapes = [];
 let currentShape = null;
+let creationOrder = 0;
 
 function preload() {
   stamps[0] = loadImage('assets/camera.png');
@@ -31,6 +33,7 @@ function setup() {
   video.hide(); 
 
   pg = createGraphics(640, 480);
+  compositionBuffer = createGraphics(640, 480);
   
   filterSelect = select('#filter-select');
   
@@ -59,6 +62,9 @@ function setup() {
     let btn = thicknessButtons[i];
     btn.mousePressed(() => selectThickness(parseInt(btn.attribute('data-thickness'))));
   }
+  
+  let resetButton = select('#reset-btn');
+  resetButton.mousePressed(resetAll);
 }
 
 function selectStamp(index) {
@@ -115,12 +121,12 @@ function selectThickness(thickness) {
 }
 
 function draw() {
-  background(18, 18, 18); 
+  videoX = (width - 640) / 2;
+  videoY = (height - 480) / 2;
   
   pg.image(video, 0, 0);
   
   let currentFilter = filterSelect.value();
-  
   if (currentFilter === 'invert') {
     pg.filter(INVERT);
   } else if (currentFilter === 'posterize') {
@@ -131,21 +137,43 @@ function draw() {
     pg.filter(BLUR, 3);
   }
   
-  videoX = (width - 640) / 2;
-  videoY = (height - 480) / 2;
+  compositionBuffer.clear();
+  compositionBuffer.image(pg, 0, 0);
   
-  image(pg, videoX, videoY);
+  let allElements = [];
   
   for (let shape of drawnShapes) {
-    drawShape(shape);
-  }
-  
-  if (currentShape) {
-    drawShape(currentShape);
+    allElements.push({
+      type: 'shape',
+      data: shape,
+      order: shape.order
+    });
   }
   
   for (let stamp of placedStamps) {
-    image(stamp.img, stamp.x - 75, stamp.y - 75, 150, 150);
+    allElements.push({
+      type: 'stamp',
+      data: stamp,
+      order: stamp.order
+    });
+  }
+  
+  allElements.sort((a, b) => a.order - b.order);
+  
+  for (let element of allElements) {
+    if (element.type === 'shape') {
+      drawShapeToBuffer(compositionBuffer, element.data);
+    } else if (element.type === 'stamp') {
+      compositionBuffer.image(element.data.img, element.data.x - 75, element.data.y - 75, 150, 150);
+    }
+  }
+  
+  background(18, 18, 18);
+  
+  image(compositionBuffer, videoX, videoY);
+  
+  if (currentShape) {
+    drawShapeToCanvas(currentShape);
   }
   
   if (selectedStamp !== null && isMouseOverVideo()) {
@@ -161,7 +189,39 @@ function draw() {
   rect(videoX - 10, videoY - 10, 640 + 20, 480 + 20, 10); 
 }
 
-function drawShape(shape) {
+function drawShapeToBuffer(buffer, shape) {
+  buffer.push();
+  
+  if (shape.fillColor) {
+    buffer.fill(shape.fillColor);
+  } else {
+    buffer.noFill();
+  }
+  
+  if (shape.thickness > 0) {
+    buffer.stroke(shape.borderColor);
+    buffer.strokeWeight(shape.thickness);
+  } else {
+    buffer.noStroke();
+  }
+  
+  let x = min(shape.startX, shape.endX);
+  let y = min(shape.startY, shape.endY);
+  let w = abs(shape.endX - shape.startX);
+  let h = abs(shape.endY - shape.startY);
+  
+  if (shape.type === 'rectangle') {
+    buffer.rect(x, y, w, h);
+  } else if (shape.type === 'ellipse') {
+    buffer.ellipse(shape.startX + (shape.endX - shape.startX) / 2, 
+                   shape.startY + (shape.endY - shape.startY) / 2, 
+                   w, h);
+  }
+  
+  buffer.pop();
+}
+
+function drawShapeToCanvas(shape) {
   push();
   
   if (shape.fillColor) {
@@ -202,10 +262,14 @@ function mousePressed() {
   if (!isMouseOverVideo()) return;
   
   if (selectedStamp !== null) {
+    let bufferX = mouseX - videoX;
+    let bufferY = mouseY - videoY;
+    
     placedStamps.push({
       img: stamps[selectedStamp],
-      x: mouseX,
-      y: mouseY
+      x: bufferX,
+      y: bufferY,
+      order: creationOrder++
     });
   }
   
@@ -236,7 +300,18 @@ function mouseReleased() {
     let h = abs(currentShape.endY - currentShape.startY);
     
     if (w > 5 && h > 5) {
-      drawnShapes.push(currentShape);
+      let savedShape = {
+        type: currentShape.type,
+        startX: currentShape.startX - videoX,
+        startY: currentShape.startY - videoY,
+        endX: currentShape.endX - videoX,
+        endY: currentShape.endY - videoY,
+        borderColor: currentShape.borderColor,
+        fillColor: currentShape.fillColor,
+        thickness: currentShape.thickness,
+        order: creationOrder++
+      };
+      drawnShapes.push(savedShape);
     }
     
     currentShape = null;
@@ -245,4 +320,38 @@ function mouseReleased() {
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+}
+
+function resetAll() {
+  placedStamps = [];
+  drawnShapes = [];
+  currentShape = null;
+  
+  selectedStamp = null;
+  selectedShapeTool = null;
+  
+  let stampButtons = selectAll('.stamp-btn');
+  for (let i = 0; i < stampButtons.length; i++) {
+    stampButtons[i].removeClass('active');
+  }
+  
+  let shapeToolButtons = selectAll('.shape-tool-btn');
+  for (let i = 0; i < shapeToolButtons.length; i++) {
+    shapeToolButtons[i].removeClass('active');
+  }
+  
+  filterSelect.value('none');
+}
+
+function keyPressed() {
+  if (key === ' ' || keyCode === 32) {
+    captureImage();
+    return false;
+  }
+}
+
+function captureImage() {
+  let timestamp = year() + '-' + nf(month(), 2) + '-' + nf(day(), 2) + '_' + 
+                  nf(hour(), 2) + '-' + nf(minute(), 2) + '-' + nf(second(), 2);
+  compositionBuffer.save('photobooth_' + timestamp + '.png');
 }
