@@ -1,3 +1,10 @@
+/**
+ * File Name: sketch.js
+ * Author: Jasmine Kaur
+ * Date: 2025-12-10
+ * Description: Main logic for the Photobooth application. Handles video capture, drawing, filters, stamps, and user interaction.
+ */
+
 let video;
 let canvas;
 let pg;
@@ -18,6 +25,11 @@ let drawnShapes = [];
 let currentShape = null;
 let creationOrder = 0;
 
+/**
+ * Function Name: preload
+ * Description: Preloads assets such as images for stamps before the setup function runs.
+ * Parameters: None
+ */
 function preload() {
   stamps[0] = loadImage('assets/camera.png');
   stamps[1] = loadImage('assets/smiley.png');
@@ -25,6 +37,11 @@ function preload() {
   stamps[3] = loadImage('assets/sunglasses.png');
 }
 
+/**
+ * Function Name: setup
+ * Description: Initializes the canvas, video capture, graphics buffers, and UI event listeners.
+ * Parameters: None
+ */
 function setup() {
   canvas = createCanvas(windowWidth, windowHeight);
   canvas.position(0, 0); 
@@ -78,6 +95,12 @@ function setup() {
   captureButton.mousePressed(captureImage);
 }
 
+/**
+ * Function Name: selectStamp
+ * Description: Selects a stamp index and updates the UI state. Deselects shape tool if active.
+ * Parameters:
+ *   - index (Number): The index of the stamp in the stamps array.
+ */
 function selectStamp(index) {
   selectedStamp = index;
   selectedShapeTool = null;
@@ -97,6 +120,12 @@ function selectStamp(index) {
   }
 }
 
+/**
+ * Function Name: selectShapeTool
+ * Description: Selects a shape tool (e.g., 'rectangle', 'ellipse') and updates the UI state. Deselects stamp if active.
+ * Parameters:
+ *   - toolName (String): The name of the shape tool to select.
+ */
 function selectShapeTool(toolName) {
   selectedShapeTool = toolName;
   selectedStamp = null;
@@ -117,6 +146,12 @@ function selectShapeTool(toolName) {
   }
 }
 
+/**
+ * Function Name: selectThickness
+ * Description: Sets the border thickness for shapes and updates the UI buttons.
+ * Parameters:
+ *   - thickness (Number): The stroke weight in pixels.
+ */
 function selectThickness(thickness) {
   borderThickness = thickness;
   
@@ -131,6 +166,11 @@ function selectThickness(thickness) {
   }
 }
 
+/**
+ * Function Name: draw
+ * Description: Main rendering loop. Handles video display, filter application, and drawing of stamps/shapes to the canvas.
+ * Parameters: None
+ */
 function draw() {
   let availableWidth = width - sidebarWidth;
   videoX = sidebarWidth + (availableWidth - 640) / 2;
@@ -202,6 +242,13 @@ function draw() {
   rect(videoX - 1, videoY - 1, 642, 482, 12);
 }
 
+/**
+ * Function Name: drawShapeToBuffer
+ * Description: Draws a shape definition to a p5.Graphics buffer.
+ * Parameters:
+ *   - buffer (p5.Graphics): The graphics buffer to draw onto.
+ *   - shape (Object): The shape object containing type, coordinates, and style properties.
+ */
 function drawShapeToBuffer(buffer, shape) {
   buffer.push();
   
@@ -234,6 +281,12 @@ function drawShapeToBuffer(buffer, shape) {
   buffer.pop();
 }
 
+/**
+ * Function Name: drawShapeToCanvas
+ * Description: Draws a shape definition directly to the main canvas (used for previewing while dragging).
+ * Parameters:
+ *   - shape (Object): The shape object containing type, coordinates, and style properties.
+ */
 function drawShapeToCanvas(shape) {
   push();
   
@@ -266,11 +319,22 @@ function drawShapeToCanvas(shape) {
   pop();
 }
 
+/**
+ * Function Name: isMouseOverVideo
+ * Description: Checks if the mouse cursor is currently within the bounds of the video display area.
+ * Parameters: None
+ * Returns: (Boolean) True if mouse is over video, false otherwise.
+ */
 function isMouseOverVideo() {
   return mouseX >= videoX && mouseX <= videoX + 640 &&
          mouseY >= videoY && mouseY <= videoY + 480;
 }
 
+/**
+ * Function Name: mousePressed
+ * Description: Handles mouse press events for initiating shape drawing or placing stamps.
+ * Parameters: None
+ */
 function mousePressed() {
   if (mouseX < sidebarWidth) return;
 
@@ -302,6 +366,11 @@ function mousePressed() {
   }
 }
 
+/**
+ * Function Name: mouseDragged
+ * Description: Handles mouse drag events to update the current shape being drawn.
+ * Parameters: None
+ */
 function mouseDragged() {
   if (currentShape && isMouseOverVideo()) {
     currentShape.endX = mouseX;
@@ -309,6 +378,11 @@ function mouseDragged() {
   }
 }
 
+/**
+ * Function Name: mouseReleased
+ * Description: Handles mouse release events to finalize shape drawing and add it to the list of drawn shapes.
+ * Parameters: None
+ */
 function mouseReleased() {
   if (currentShape) {
     let w = abs(currentShape.endX - currentShape.startX);
@@ -333,10 +407,20 @@ function mouseReleased() {
   }
 }
 
+/**
+ * Function Name: windowResized
+ * Description: Resizes the canvas when the browser window is resized.
+ * Parameters: None
+ */
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
+/**
+ * Function Name: resetAll
+ * Description: Resets all application state, including cleared stamps, shapes, and filters.
+ * Parameters: None
+ */
 function resetAll() {
   placedStamps = [];
   drawnShapes = [];
@@ -367,6 +451,11 @@ function resetAll() {
   }
 }
 
+/**
+ * Function Name: keyPressed
+ * Description: Handles keyboard events, specifically triggering image capture on SPACE bar.
+ * Parameters: None
+ */
 function keyPressed() {
   if (key === ' ' || keyCode === 32) {
     captureImage();
@@ -374,6 +463,11 @@ function keyPressed() {
   }
 }
 
+/**
+ * Function Name: captureImage
+ * Description: Saves the current composition (video + overlays) as a PNG file with a timestamped filename.
+ * Parameters: None
+ */
 function captureImage() {
   let timestamp = year() + '-' + nf(month(), 2) + '-' + nf(day(), 2) + '_' + 
                   nf(hour(), 2) + '-' + nf(minute(), 2) + '-' + nf(second(), 2);
