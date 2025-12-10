@@ -1,28 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Sketch</title>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" type="text/css" href="style.css">
+  <title>Sketch</title>
 
-    <script src="libraries/p5.min.js"></script>
-    <script src="libraries/p5.sound.min.js"></script>
-  </head>
+  <link rel="stylesheet" type="text/css" href="style.css">
 
-  <body>
-    <div id="controls">
-      <label for="filter-select">Filter:</label>
-      <select id="filter-select">
-        <option value="none">No Filter</option>
-        <option value="invert">Invert</option>
-        <option value="posterize">Posterize</option>
-        <option value="gray">Gray</option>
-        <option value="blur">Blur</option>
-      </select>
+  <script src="libraries/p5.min.js"></script>
+  <script src="libraries/p5.sound.min.js"></script>
+</head>
+
+<body>
+  <div id="controls">
+    <label for="filter-select">Filter:</label>
+    <select id="filter-select">
+      <option value="none">No Filter</option>
+      <option value="invert">Invert</option>
+      <option value="posterize">Posterize</option>
+      <option value="gray">Gray</option>
+      <option value="blur">Blur</option>
+    </select>
+
+    <div id="stamp-divider"></div>
+
+    <label>Stamps:</label>
+    <div id="stamp-selector">
+      <button class="stamp-btn" data-stamp="0">
+        <img src="assets/camera.png" alt="Camera">
+      </button>
+      <button class="stamp-btn" data-stamp="1">
+        <img src="assets/smiley.png" alt="Smiley">
+      </button>
+      <button class="stamp-btn" data-stamp="2">
+        <img src="assets/star.png" alt="Star">
+      </button>
+      <button class="stamp-btn" data-stamp="3">
+        <img src="assets/sunglasses.png" alt="Sunglasses">
+      </button>
     </div>
-    <script src="sketch.js"></script>
-  </body>
+  </div>
+  <script src="sketch.js"></script>
+</body>
+
 </html>
