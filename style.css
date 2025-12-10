@@ -1,8 +1,11 @@
 html, body {
   margin: 0;
   padding: 0;
+  overflow: hidden; /* Prevent scrollbars */
+  background-color: #121212; /* Dark background for premium feel */
+  font-family: 'Inter', sans-serif; /* Modern font */
 }
 
 canvas {
-  display: block;
+  display: block; /* Remove default inline spacing */
 }
