@@ -41,6 +41,40 @@
         <img src="assets/sunglasses.png" alt="Sunglasses">
       </button>
     </div>
+
+    <div id="stamp-divider"></div>
+
+    <label>Shapes:</label>
+    <div id="shape-selector">
+      <button class="shape-tool-btn" data-shape="rectangle" title="Rectangle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+        </svg>
+      </button>
+      <button class="shape-tool-btn" data-shape="ellipse" title="Ellipse">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="12" rx="9" ry="9" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="stamp-divider"></div>
+
+    <div id="shape-controls">
+      <label for="border-color">Border:</label>
+      <input type="color" id="border-color" value="#ffffff">
+
+      <label for="fill-color">Fill:</label>
+      <input type="color" id="fill-color" value="#ff0000">
+
+      <label>Thickness:</label>
+      <div id="thickness-selector">
+        <button class="thickness-btn" data-thickness="0" title="None">None</button>
+        <button class="thickness-btn active" data-thickness="2" title="Thin">Thin</button>
+        <button class="thickness-btn" data-thickness="4" title="Medium">Med</button>
+        <button class="thickness-btn" data-thickness="8" title="Thick">Thick</button>
+      </div>
+    </div>
   </div>
   <script src="sketch.js"></script>
 </body>
